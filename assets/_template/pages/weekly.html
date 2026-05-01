@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Weekly · LeanScale Hub · Meridian</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="stylesheet" href="../shared/hub.css?v=16" />
+<style>
+  .agenda-card {
+    background: var(--card); border: 1px solid var(--rule);
+    border-radius: var(--radius); padding: 26px;
+    border-left: 4px solid var(--accent);
+  }
+  .agenda-card.recap { border-left-color: var(--ls-lime); }
+  .agenda-card.asks { border-left-color: var(--ls-pink); }
+  .agenda-card.topics { border-left-color: var(--ls-purple); }
+
+  .bullet-list { list-style: none; padding: 0; margin: 0; }
+  .bullet-list li {
+    padding: 13px 0; border-bottom: 1px solid var(--rule-soft);
+    display: flex; gap: 14px; align-items: start;
+    font-size: 13px; line-height: 1.55;
+  }
+  .bullet-list li:last-child { border-bottom: none; }
+  .bullet-list .marker {
+    width: 26px; height: 26px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+    background: var(--accent-wash); color: var(--accent);
+    flex-shrink: 0;
+  }
+  .bullet-list .marker.recap { background: var(--ls-lime); color: var(--ls-eggplant); }
+  .bullet-list .marker.ask { background: var(--ls-pink); color: var(--warn-text); }
+  .bullet-list .marker.topic { background: var(--accent-wash); color: var(--accent); }
+
+  /* Sub-bullets — the prep detail under each topic/ask */
+  .sub-bullets {
+    list-style: none; padding: 0; margin: 8px 0 0 0;
+  }
+  .sub-bullets li {
+    padding: 4px 0; font-size: 12px; color: var(--text-soft);
+    display: flex; gap: 8px; align-items: start;
+    border: none;
+  }
+  .sub-bullets li::before {
+    content: '•'; color: var(--accent); font-weight: 700; flex-shrink: 0;
+    margin-top: -2px;
+  }
+  .item-title { font-weight: 700; font-size: 13px; margin-bottom: 2px; }
+  .item-context { font-size: 11px; color: var(--muted); margin-top: 8px; }
+  .item-context b { color: var(--text); }
+
+  .call-info {
+    background: var(--ls-eggplant);
+    color: var(--ls-off-white);
+    border-radius: var(--radius);
+    padding: 32px;
+    margin-bottom: 40px;
+  }
+  .call-info h2 { color: var(--ls-off-white); margin-bottom: 6px; }
+  .call-info .eyebrow { color: var(--ls-lime); }
+
+  .attendees-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 24px;
+  }
+  .attendees-col .col-head {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--ls-lime);
+    margin-bottom: 14px; padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 251, 255, 0.15);
+  }
+  .attendee {
+    display: flex; align-items: center; gap: 12px;
+    padding: 8px 0;
+  }
+  .attendee .avatar { width: 34px; height: 34px; font-size: 11px; border: 2px solid rgba(255, 251, 255, 0.12); }
+  .attendee .who { font-size: 13px; font-weight: 700; color: var(--ls-off-white); }
+  .attendee .role { font-size: 11px; color: rgba(255, 251, 255, 0.55); margin-top: 1px; }
+
+  .call-actions {
+    display: flex; gap: 10px; margin-top: 28px; flex-wrap: wrap;
+  }
+</style>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+</head>
+<body>
+
+<div data-topbar></div>
+
+<section class="section">
+  <div class="container">
+    <div class="page-title-block">
+      <h1>Weekly sprint</h1>
+      <p class="lede" style="margin-top:12px;">The agenda for this week's call, the recap from last week, and what you need to prepare.</p>
+    </div>
+
+    <!-- Next call -->
+    <div class="call-info">
+      <div class="eyebrow">Next sprint call</div>
+      <h2>Wednesday, April 23 · 10:00 AM PT</h2>
+      <p style="color: rgba(255, 251, 255, 0.78); max-width: 560px;">Standing weekly sprint · 30 minutes · Zoom.</p>
+
+      <div class="attendees-grid">
+        <div class="attendees-col">
+          <div class="col-head">LeanScale team</div>
+          <div id="lsAttendees"></div>
+        </div>
+        <div class="attendees-col">
+          <div class="col-head">Meridian team</div>
+          <div id="meAttendees"></div>
+        </div>
+      </div>
+
+      <div class="call-actions">
+        <a href="#" class="btn btn-lime"><i data-lucide="calendar"></i> Add to calendar</a>
+        <a href="#" class="btn" style="background: transparent; color: var(--ls-off-white); border-color: rgba(255, 251, 255, 0.25);"><i data-lucide="link"></i> Join Zoom</a>
+      </div>
+    </div>
+
+    <!-- This week: agenda + asks -->
+    <div class="flex-between mb-24">
+      <div>
+        <div class="eyebrow">Before the call</div>
+        <h2>This week's agenda</h2>
+      </div>
+    </div>
+
+    <div class="grid-2 mb-48" style="grid-template-columns: 1.3fr 1fr;">
+      <div class="agenda-card topics">
+        <div class="flex-between mb-16">
+          <h3 style="color: var(--ls-purple);"><i data-lucide="message-circle"></i> Topics we'll cover</h3>
+          <span class="badge" style="background: var(--accent-wash); color: var(--accent); border: 1px solid var(--accent-border);">5 topics</span>
+        </div>
+        <ul class="bullet-list" id="topicsList"></ul>
+      </div>
+
+      <div class="agenda-card asks">
+        <div class="flex-between mb-16">
+          <h3 style="color: var(--warn-text);"><i data-lucide="bell"></i> What we need from you</h3>
+          <span class="badge badge-warning">2 items</span>
+        </div>
+        <ul class="bullet-list" id="asksList"></ul>
+      </div>
+    </div>
+
+    <!-- Recap from last week -->
+    <div class="flex-between mb-24">
+      <div>
+        <div class="eyebrow">After the call · April 16</div>
+        <h2>Last week's recap</h2>
+      </div>
+      <a href="#" class="btn btn-sm"><i data-lucide="mail"></i> Email copy to team</a>
+    </div>
+
+    <div class="agenda-card recap mb-48">
+      <div class="flex-between mb-16">
+        <h3 style="color: var(--success-text);"><i data-lucide="check-circle-2"></i> What we shipped</h3>
+        <span class="badge badge-success">5 completed</span>
+      </div>
+
+      <div class="card" style="margin-bottom: 22px; background: var(--ls-lime); border: 1px solid var(--success-text);">
+        <div class="text-sm" style="color: var(--success-text);">
+          <b><i data-lucide="target"></i> Biggest win:</b> Izzy scored the top 500 accounts against the new ICP model. Top 80 are now in your outbound queue. Priya flagged 3 she wants to review Wednesday.
+        </div>
+      </div>
+
+      <ul class="bullet-list" id="recapList"></ul>
+    </div>
+
+    <!-- Sprint velocity mini-viz -->
+    <div class="grid-3">
+      <div class="card">
+        <div class="stat-label">Completed last week</div>
+        <div class="stat-value"><span data-counter="5">5</span><span class="unit">tasks</span></div>
+        <div class="text-sm text-muted" style="margin-top:6px;">vs. 3 the week before</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Hours logged</div>
+        <div class="stat-value"><span data-counter="6">6</span><span class="unit">hrs</span></div>
+        <div class="text-sm text-muted" style="margin-top:6px;">of 10 weekly pace</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">Active projects moving</div>
+        <div class="stat-value"><span data-counter="4">4</span><span class="unit">/ 4</span></div>
+        <div class="text-sm" style="color: var(--success-text); margin-top:6px;">All progressing</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <img src="../shared/leanscale-logo-white.png" alt="LeanScale" />
+      <span class="tagline">Your client hub.</span>
+    </div>
+    <div>© 2026 ·  <a href="mailto:you@yourcompany.com">you@yourcompany.com</a></div>
+  </div>
+</footer>
+
+<script src="../data/meridian.js"></script>
+<script src="../shared/nav.js"></script>
+<script>
+injectTopbar('weekly');
+const m = window.MERIDIAN;
+
+// LS attendees
+const lsEl = document.getElementById('lsAttendees');
+m.team.forEach(p => {
+  lsEl.insertAdjacentHTML('beforeend', `
+    <div class="attendee">
+      <div class="avatar" style="background:${p.avatarColor};">${p.initials}</div>
+      <div>
+        <div class="who">${p.name}</div>
+        <div class="role">${p.role}</div>
+      </div>
+    </div>
+  `);
+});
+
+// Meridian attendees (primary contact + sponsor)
+const meEl = document.getElementById('meAttendees');
+m.meridianTeam.filter(p => p.type === 'Executive Sponsor' || p.type === 'Primary Contact').forEach(p => {
+  meEl.insertAdjacentHTML('beforeend', `
+    <div class="attendee">
+      <div class="avatar" style="background:${p.avatarColor};">${p.initials}</div>
+      <div>
+        <div class="who">${p.name}</div>
+        <div class="role">${p.role}</div>
+      </div>
+    </div>
+  `);
+});
+
+// Topics — high-level topic + prep bullets underneath
+const topics = [
+  {
+    title: 'Lead Scoring · production cutover on Apr 28',
+    bullets: [
+      'Staging review outcomes — any flagged accounts from Priya',
+      'Go / no-go decision for Monday cutover',
+      'Rollback plan + comms if cutover needs to slip',
+    ],
+    project: 'Lead Scoring',
+  },
+  {
+    title: 'GTM Lifecycle future-state diagram walkthrough',
+    bullets: [
+      'Kylee shares the updated v2 diagram',
+      'Sign-off from Morgan + Priya before rep enablement',
+      'Confirm May 5 enablement session timing',
+    ],
+    project: 'GTM Lifecycle Mapping',
+  },
+  {
+    title: 'Pipeline Review Automation · spec sign-off',
+    bullets: [
+      'Kylee walks through the draft spec',
+      'Build kicks off Apr 29 — any scope changes to flag?',
+      'Confirm escalation paths + Slack alert recipients',
+    ],
+    project: 'Pipeline Review Automation',
+  },
+  {
+    title: 'CRM audit findings',
+    bullets: [
+      '47 more duplicates surfaced — approve merge approach',
+      '12 accounts missing ICP segment — assign owners',
+    ],
+    project: 'CRM Data Hygiene',
+  },
+  {
+    title: 'Q2 territory rebalance · scope confirmation',
+    bullets: [
+      'Proposed Q2 workstream — scope + priority needed',
+      'Confirm team capacity and start date',
+    ],
+    project: 'Planning',
+  },
+];
+const topicsList = document.getElementById('topicsList');
+topics.forEach((t, i) => {
+  topicsList.insertAdjacentHTML('beforeend', `
+    <li>
+      <div class="marker topic">${i + 1}</div>
+      <div style="flex:1;">
+        <div class="item-title">${t.title}</div>
+        <ul class="sub-bullets">
+          ${t.bullets.map(b => `<li>${b}</li>`).join('')}
+        </ul>
+        <div class="item-context">Project: <b>${t.project}</b></div>
+      </div>
+    </li>
+  `);
+});
+
+// Asks — Waiting on Customer tasks, with prep bullets
+const asks = m.tasksActive.filter(t => t.stage === 'Waiting on Customer').map(t => ({
+  ...t,
+  bullets: t.name.includes('standup') ? [
+    'Blockers we need to surface before Wednesday',
+    'Anything Priya wants us to prioritize this week',
+  ] : t.name.includes('territory') ? [
+    'Scope boundaries (regions, accounts, reps)',
+    'Priority vs. Lead Scoring v2 and GTM Lifecycle',
+    'Kickoff date and decision-maker sign-off',
+  ] : ['Context needed from the Meridian team to move forward'],
+}));
+const asksList = document.getElementById('asksList');
+asks.forEach((t, i) => {
+  asksList.insertAdjacentHTML('beforeend', `
+    <li>
+      <div class="marker ask">${i + 1}</div>
+      <div style="flex:1;">
+        <a href="${m.teamworkTaskUrl(t.id)}" target="_blank" class="item-title" style="color: var(--text); text-decoration: none;">${t.name}</a>
+        <ul class="sub-bullets">
+          ${t.bullets.map(b => `<li>${b}</li>`).join('')}
+        </ul>
+        <div class="item-context">
+          Waiting on <b>${t.customerWaiting}</b> · Needed by ${new Date(t.due + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+        </div>
+      </div>
+    </li>
+  `);
+});
+
+// Recap — completed items with outcome bullets
+const recapDetails = {
+  39654658: ['500 accounts ranked against the new ICP model', 'Top 80 promoted to SDR priority queue', 'Priya flagged 3 accounts for Wednesday review'],
+  39654673: ['Delivered Q1 QBR live to Meridian leadership', 'Signed off on Q2 roadmap', 'Request for board-deck version captured'],
+  39654667: ['Worked with AE team on commit/best/pipeline discipline', 'Surfaced 3 stalled deals that needed cleanup'],
+  39654670: ['142 duplicate accounts resolved in Salesforce', 'Ownership gaps documented for follow-up', 'Cleaner base for the scoring model'],
+  39654666: ['Documented the weekly pipeline review process', 'Agreed on escalation thresholds', 'Spec drafted for automation next'],
+};
+
+const recapItems = m.tasksCompletedRecent.slice(0, 5);
+const recapList = document.getElementById('recapList');
+recapItems.forEach((t) => {
+  const bullets = recapDetails[t.id] || [];
+  recapList.insertAdjacentHTML('beforeend', `
+    <li>
+      <div class="marker recap">✓</div>
+      <div style="flex:1;">
+        <a href="${m.teamworkTaskUrl(t.id)}" target="_blank" class="item-title" style="color: var(--text); text-decoration: none;">${t.name}</a>
+        ${bullets.length ? `<ul class="sub-bullets">${bullets.map(b => `<li>${b}</li>`).join('')}</ul>` : ''}
+        <div class="item-context">
+          <b>${t.owner}</b> · ${t.project} · ${t.hours || '—'} hrs · ${new Date(t.completed + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+        </div>
+      </div>
+    </li>
+  `);
+});
+</script>
+<script>if(window.lucide)window.lucide.createIcons();</script>
+</body>
+</html>

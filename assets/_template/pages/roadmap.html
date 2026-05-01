@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Roadmap · LeanScale Hub · Meridian</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="stylesheet" href="../shared/hub.css?v=16" />
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+</head>
+<body>
+
+<div data-topbar></div>
+
+<section class="section">
+  <div class="container">
+    <div class="page-title-block">
+      <div class="eyebrow">Timeline</div>
+      <h1>Project roadmap</h1>
+      <p class="lede" style="margin-top:12px;">Every active project on a single timeline. Click any milestone to open it in Teamwork.</p>
+    </div>
+
+    <!-- Time frame selector -->
+    <div class="flex-between mb-24" style="flex-wrap: wrap; gap:16px;">
+      <div class="tab-bar" id="timeframeTabs">
+        <button data-tf="quarter" class="active">Current quarter</button>
+        <button data-tf="nextQuarter">Next quarter</button>
+        <button data-tf="year">This year</button>
+      </div>
+      <div class="text-sm text-muted" id="tfRange">—</div>
+    </div>
+
+    <div id="gantt"></div>
+
+    <div class="card-sm" style="margin-top:20px; background: var(--accent-wash); border: 1px solid var(--accent-border);">
+      <div class="text-sm">
+        <b style="color: var(--accent);"><i data-lucide="lightbulb"></i> Tip:</b>
+        Lime dots mark milestones — click any of them to jump to the Teamwork task. Looking for task-level detail? Head to <a href="./projects.html">Projects</a>.
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <img src="../shared/leanscale-logo-white.png" alt="LeanScale" />
+      <span class="tagline">Your client hub.</span>
+    </div>
+    <div>© 2026 ·  <a href="mailto:you@yourcompany.com">you@yourcompany.com</a></div>
+  </div>
+</footer>
+
+<script src="../data/meridian.js"></script>
+<script src="../shared/nav.js"></script>
+<script>
+injectTopbar('roadmap');
+const m = window.MERIDIAN;
+const TODAY = new Date(m.client.asOf + 'T00:00:00');
+
+// Determine timeframes
+function timeframeRange(id) {
+  const year = TODAY.getFullYear();
+  const month = TODAY.getMonth();
+  const q = Math.floor(month / 3); // 0–3
+  switch (id) {
+    case 'quarter':
+      return { start: new Date(year, q * 3, 1), end: new Date(year, q * 3 + 3, 0), label: `Q${q + 1} ${year} · Current quarter` };
+    case 'nextQuarter': {
+      const nq = q + 1;
+      const ny = year + Math.floor(nq / 4);
+      const qi = nq % 4;
+      return { start: new Date(ny, qi * 3, 1), end: new Date(ny, qi * 3 + 3, 0), label: `Q${qi + 1} ${ny} · Next quarter` };
+    }
+    case 'year':
+      return { start: new Date(year, 0, 1), end: new Date(year, 11, 31), label: `${year} · Full year` };
+  }
+}
+
+function fmtDate(d) {
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+function fmtDateShort(iso) {
+  return new Date(iso + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', d: 'numeric' });
+}
+
+function render(timeframeId) {
+  const { start, end, label } = timeframeRange(timeframeId);
+  document.getElementById('tfRange').textContent = `${fmtDate(start)} — ${fmtDate(end)}`;
+
+  const TOTAL = end - start;
+  function pct(iso) {
+    const d = new Date(iso + 'T00:00:00');
+    const cl = Math.max(start, Math.min(d, end));
+    return ((cl - start) / TOTAL) * 100;
+  }
+
+  // Build month header
+  const months = [];
+  const cursor = new Date(start.getFullYear(), start.getMonth(), 1);
+  while (cursor <= end) {
+    months.push(new Date(cursor));
+    cursor.setMonth(cursor.getMonth() + 1);
+  }
+
+  const gantt = document.getElementById('gantt');
+  const headerCols = months.length === 1
+    ? `<div class="gantt-month" style="grid-template-columns: 1fr;">${months[0].toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</div>`
+    : months.map(d => `<div class="gantt-month">${d.toLocaleDateString('en-US', { month: 'short', year: '2-digit' })}</div>`).join('');
+
+  const rowsHtml = m.projects
+    .filter(p => {
+      // Include if project overlaps the selected timeframe
+      const ps = new Date(p.start); const pe = new Date(p.end);
+      return pe >= start && ps <= end;
+    })
+    .map(p => {
+      const left = pct(p.start);
+      const right = pct(p.end);
+      const width = Math.max(2, right - left);
+
+      // Only show milestones within the window
+      const ms = (p.milestones || []).filter(ms => {
+        const d = new Date(ms.date);
+        return d >= start && d <= end;
+      }).map(ms => `
+        <div class="gantt-milestone"
+             style="left: ${pct(ms.date)}%;"
+             title="${ms.label} · ${new Date(ms.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}"
+             ${ms.taskId ? `onclick="window.open('${m.teamworkTaskUrl(ms.taskId)}', '_blank')"` : ''}></div>
+      `).join('');
+
+      const gridLines = months.slice(1).map(d => `<div class="gantt-grid-line" style="left:${pct(d.toISOString().slice(0,10))}%;"></div>`).join('');
+
+      return `
+        <div class="gantt-row">
+          <div class="gantt-label">
+            <a href="./projects.html" style="color: var(--text);">${p.name}</a>
+            <div class="owner">${p.owner} · ${p.progress || 0}%</div>
+          </div>
+          <div class="gantt-track">
+            ${gridLines}
+            <div class="gantt-bar"
+                 style="left:${left}%; width:${width}%; background:${p.color};"
+                 title="${p.name} · ${fmtDate(new Date(p.start))} → ${fmtDate(new Date(p.end))}">
+              ${p.status === 'complete' ? '✓' : p.progress + '%'}
+            </div>
+            ${ms}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+  gantt.innerHTML = `
+    <div class="gantt">
+      <div class="gantt-header">
+        <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.14em; color: var(--muted); padding-top:6px;">${label}</div>
+        <div class="gantt-months" style="grid-template-columns: repeat(${months.length}, 1fr);">
+          ${headerCols}
+        </div>
+      </div>
+      ${rowsHtml || '<div class="text-muted" style="padding:40px; text-align:center;">No projects active in this window.</div>'}
+    </div>
+  `;
+}
+
+// Initial render + tab handlers
+document.querySelectorAll('#timeframeTabs button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#timeframeTabs button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    render(btn.dataset.tf);
+  });
+});
+render('quarter');
+</script>
+<script>if(window.lucide)window.lucide.createIcons();</script>
+</body>
+</html>

@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>LeanScale Hub · Meridian</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="stylesheet" href="./shared/hub.css?v=16" />
+<link rel="icon" type="image/svg+xml" href="./shared/meridian-logo.svg" />
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+<template id="__bundler_thumbnail" data-bg-color="#2d1b3d">
+  <svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+    <rect width="1200" height="800" fill="#2d1b3d"/>
+    <text x="600" y="380" font-family="Georgia, serif" font-size="120" font-weight="500" fill="#fffbff" text-anchor="middle" letter-spacing="-4">LeanScale</text>
+    <text x="600" y="490" font-family="Georgia, serif" font-size="120" font-weight="500" fill="#c6ff3d" text-anchor="middle" letter-spacing="-4">Hub</text>
+  </svg>
+</template>
+</head>
+<body>
+
+<div data-topbar>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#" class="brand-lockup brand-logo">
+        <img src="./shared/leanscale-logo-white.png" alt="LeanScale" />
+        <span class="hub-tag">Hub</span>
+      </a>
+      <span class="brand-sep"></span>
+      <span class="client-logo">
+        <img src="./shared/meridian-logo-white.svg" alt="Meridian" style="height: 26px; display: block;" />
+      </span>
+      <nav class="topbar-nav" id="topbarNav">
+        <a href="#" data-nav="home" class="active">Home</a>
+        <a href="#" data-nav="hours">Hours</a>
+        <a href="#" data-nav="weekly">Weekly</a>
+        <a href="#" data-nav="projects">Projects</a>
+        <a href="#" data-nav="roadmap">Roadmap</a>
+        <a href="#" data-nav="qbr">QBR</a>
+      </nav>
+      <div class="topbar-user" title="Morgan Ellis · VP Revenue Ops, Meridian">ME</div>
+    </div>
+  </header>
+</div>
+
+<!-- ==================== Hero — Executive briefing ==================== -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-meta-row">
+      <span>Monday · Apr 22, 2026</span>
+    </div>
+
+    <h1 class="hero-title">
+      Welcome back to your <span class="accent">LeanScale Hub,</span> Morgan!
+    </h1>
+    <p class="hero-sub">
+      A live snapshot of hours, velocity, and the work in flight across your <span style="color: var(--ls-lime); font-weight: 500;">four active projects</span> this quarter.
+    </p>
+
+    <div class="hero-briefing">
+      <div class="cell">
+        <div class="lbl">Hours · MTD</div>
+        <div class="val"><span data-counter="9">9</span><span class="unit">/ 50 hours</span></div>
+        <div class="sub">18% used · on pace for April</div>
+        <div class="util"><div class="fill" style="width:18%"></div></div>
+      </div>
+      <div class="cell">
+        <div class="lbl">Tasks completed · MTD</div>
+        <div class="val"><span data-counter="4">4</span></div>
+        <div class="sub">Across 3 projects</div>
+      </div>
+      <div class="cell">
+        <div class="lbl">Tasks completed · QTD</div>
+        <div class="val"><span data-counter="13">13</span></div>
+        <div class="sub">Q2 2026 so far</div>
+      </div>
+      <div class="cell">
+        <div class="lbl">Projects completed · all-time</div>
+        <div class="val"><span data-counter="1">1</span></div>
+        <div class="sub">Kickoff &amp; Discovery</div>
+      </div>
+      <div class="cell">
+        <div class="lbl">Velocity · tasks per week</div>
+        <div class="val"><span data-counter="3">3</span><span class="unit">6wk avg</span></div>
+        <div class="sub">Above rolling average</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== Page body ==================== -->
+<!-- Body style switcher -->
+<div class="hero-variant-nav">
+  <div class="inner">
+    <span class="lbl">Body style</span>
+    <div class="opts" id="bodyOpts">
+      <button data-body="1" class="active">1 · Bold blocks</button>
+      <button data-body="2">2 · Eggplant band</button>
+      <button data-body="3">3 · Editorial oversized</button>
+    </div>
+    <span class="hint">Workshopping — pick the contrast level you like</span>
+  </div>
+</div>
+
+<section class="section" data-body-wrap>
+  <div class="container">
+
+    <!-- Pulse -->
+    <div class="section-head">
+      <div class="lhs">
+        <div class="eyebrow">Pulse · April 1 – 22</div>
+        <h2>This month by the numbers</h2>
+        <p>Month-to-date across the Meridian engagement.</p>
+      </div>
+      <div class="rhs">
+        <a href="./pages/hours.html" class="btn btn-sm">View hours log →</a>
+      </div>
+    </div>
+
+    <div class="stat-block pulse-stats mb-48">
+      <div class="stat">
+        <div class="stat-label">Hours · MTD</div>
+        <div class="stat-value"><span data-counter="9">9</span><span class="unit">/ 50 hrs</span></div>
+        <div class="stat-sub">18% used · on pace</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Tasks completed · MTD</div>
+        <div class="stat-value"><span data-counter="4">4</span></div>
+        <div class="stat-sub">Across 3 projects</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Active projects</div>
+        <div class="stat-value"><span data-counter="4">4</span></div>
+        <div class="stat-sub">1 milestone due this week</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Weekly velocity</div>
+        <div class="stat-value"><span data-counter="3">3</span><span class="unit">tasks / wk</span></div>
+        <div class="stat-sub">Above 6-wk average</div>
+      </div>
+    </div>
+
+    <!-- Apps -->
+    <div class="section-head">
+      <div class="lhs">
+        <div class="eyebrow">Quick access</div>
+        <h2>Your apps &amp; tools</h2>
+        <p>Every deliverable from this engagement, in one place.</p>
+      </div>
+      <div class="rhs">
+        <a href="./pages/apps.html" class="btn btn-sm">See all 8 →</a>
+      </div>
+    </div>
+    <div class="grid-4 mb-48" id="apps-quick"></div>
+
+    <!-- Activity -->
+    <div class="section-head">
+      <div class="lhs">
+        <div class="eyebrow">Recent</div>
+        <h2>What's happening</h2>
+        <p>The last few moves across your workstreams.</p>
+      </div>
+    </div>
+    <div class="card mb-48">
+      <ul class="activity" id="activity-feed"></ul>
+    </div>
+
+    <!-- Team -->
+    <div class="section-head">
+      <div class="lhs">
+        <div class="eyebrow">Your LeanScale team</div>
+        <h2></h2>
+      </div>
+    </div>
+    <div class="team-row" id="team-grid"></div>
+
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <img src="./shared/leanscale-logo-white.png" alt="LeanScale" />
+      <span class="tagline">Your client hub.</span>
+    </div>
+    <div>© 2026 ·  Questions? <a href="mailto:you@yourcompany.com">you@yourcompany.com</a></div>
+  </div>
+</footer>
+
+<script src="./data/meridian.js"></script>
+<script src="./shared/nav.js"></script>
+<script>
+  // Topbar is pre-inlined in this standalone build; injectTopbar not needed.
+  window.injectTopbar = () => {};
+
+  // Body style switcher
+  const bodyOpts = document.getElementById('bodyOpts');
+  const BODY_KEY = 'ls-body-style';
+  function setBody(v) {
+    document.body.setAttribute('data-body-style', v);
+    bodyOpts.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.body === v));
+    try { localStorage.setItem(BODY_KEY, v); } catch {}
+  }
+  bodyOpts.addEventListener('click', e => {
+    const btn = e.target.closest('button[data-body]');
+    if (btn) setBody(btn.dataset.body);
+  });
+  try {
+    const saved = localStorage.getItem(BODY_KEY);
+    setBody(saved && ['1','2','3'].includes(saved) ? saved : '1');
+  } catch { setBody('1'); }
+
+  // Apps quick access — first 4
+  const appsQuick = document.getElementById('apps-quick');
+  window.MERIDIAN.apps.slice(0, 4).forEach(a => {
+    appsQuick.insertAdjacentHTML('beforeend', `
+      <a href="${a.href}" class="app-tile">
+        <div class="app-tile-icon"><i data-lucide="${a.icon}"></i></div>
+        <div class="app-tile-title">${a.title}</div>
+        <div class="app-tile-desc">${a.desc}</div>
+        <div class="app-tile-meta">
+          <span>${a.status}</span>
+          ${a.tag ? `<span class="badge badge-info">${a.tag}</span>` : ''}
+        </div>
+      </a>
+    `);
+  });
+
+  // Activity feed
+  const feed = document.getElementById('activity-feed');
+  window.MERIDIAN.activity.forEach(a => {
+    feed.insertAdjacentHTML('beforeend', `
+      <li>
+        <div class="activity-icon"><i data-lucide="${a.icon}"></i></div>
+        <div class="activity-text">${a.text}<span class="time">${a.time}</span></div>
+      </li>
+    `);
+  });
+
+  if (window.lucide) window.lucide.createIcons();
+
+  // Team — compact editorial row
+  const teamGrid = document.getElementById('team-grid');
+  window.MERIDIAN.team.forEach(m => {
+    teamGrid.insertAdjacentHTML('beforeend', `
+      <div class="team-person">
+        <div class="avatar avatar-lg" style="background:${m.avatarColor};">${m.initials}</div>
+        <div class="meta">
+          <div class="name">${m.name}</div>
+          <div class="role">${m.role}</div>
+          <a href="mailto:${m.email}" class="email">${m.email}</a>
+        </div>
+      </div>
+    `);
+  });
+</script>
+</body>
+</html>

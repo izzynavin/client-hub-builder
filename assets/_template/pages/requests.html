@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Requests · LeanScale Hub · Meridian</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="stylesheet" href="../shared/hub.css?v=16" />
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+</head>
+<body>
+
+<div data-topbar></div>
+
+<section class="section">
+  <div class="container">
+    <div class="page-title-block">
+      <div class="eyebrow">Talk to us</div>
+      <h1>Requests &amp; feedback</h1>
+      <p class="lede" style="margin-top:12px;">Drop a new request, share feedback on an active project, or ask us a question. We respond within 24 hours.</p>
+    </div>
+
+    <div class="grid-2" style="grid-template-columns: 1.2fr 1fr; gap: 40px; align-items:start;">
+
+      <!-- Form -->
+      <div class="card" style="padding:32px;">
+        <h3 style="margin-bottom: 6px;">Submit a new request</h3>
+        <p class="text-sm text-muted mb-24">This creates a Teamwork task in <code style="background:var(--paper-tint); padding:2px 6px; border-radius:4px;">#ls-meridian</code> with the request, and pings your architect.</p>
+
+        <form id="requestForm">
+          <div class="form-field">
+            <label class="form-label">Request type</label>
+            <select class="form-select">
+              <option>🆕 New feature / app</option>
+              <option>📝 Feedback on an existing deliverable</option>
+              <option>❓ Question for the team</option>
+              <option>🐛 Something's broken / data looks wrong</option>
+              <option><i data-lucide="calendar"></i> Scope / priority change</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label">Which project is this about?</label>
+            <select class="form-select">
+              <option>— Select a project —</option>
+              <option>Lead Scoring v2 Rebuild</option>
+              <option>GTM Lifecycle Mapping</option>
+              <option>Pipeline Review Automation</option>
+              <option>CRM Data Hygiene Sprint</option>
+              <option>Other / not project-specific</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label">Subject</label>
+            <input type="text" class="form-input" placeholder="Quick one-liner..." />
+          </div>
+
+          <div class="form-field">
+            <label class="form-label">Details</label>
+            <textarea class="form-textarea" placeholder="Tell us what you need. The more context you give, the faster we can act."></textarea>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label">Priority</label>
+            <div class="flex gap-sm">
+              <label class="btn btn-sm" style="cursor:pointer;"><input type="radio" name="priority" style="margin-right:6px;"/> Whenever</label>
+              <label class="btn btn-sm" style="cursor:pointer;"><input type="radio" name="priority" style="margin-right:6px;" checked/> This week</label>
+              <label class="btn btn-sm" style="cursor:pointer;"><input type="radio" name="priority" style="margin-right:6px;"/> Urgent</label>
+            </div>
+          </div>
+
+          <div class="flex-between" style="margin-top: 28px;">
+            <span class="text-sm text-muted">We typically respond within 4 business hours.</span>
+            <button type="submit" class="btn btn-primary">Submit request →</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Past requests -->
+      <div>
+        <h3 style="margin-bottom: 20px;">Recent requests</h3>
+        <div id="requestsList"></div>
+
+        <div class="card-sm" style="margin-top:20px; background: var(--accent-wash); border: 1px solid var(--accent-wash-border);">
+          <div class="text-sm">
+            <b style="color:var(--accent);"><i data-lucide="message-circle"></i> Working together:</b>
+            Reply to any request from Slack <code style="background:#fff; padding:1px 6px; border-radius:4px;">#ls-meridian</code> and the thread updates here in real-time.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <img src="../shared/leanscale-logo-white.png" alt="LeanScale" />
+      <span class="tagline">Your client hub.</span>
+    </div>
+    <div>© 2026 ·  <a href="mailto:you@yourcompany.com">you@yourcompany.com</a></div>
+  </div>
+</footer>
+
+<script src="../data/meridian.js"></script>
+<script src="../shared/nav.js"></script>
+<script>
+injectTopbar('requests');
+const m = window.MERIDIAN;
+
+function statusBadge(s) {
+  const map = { 'New': 'badge-info', 'In Progress': 'badge-warning', 'Resolved': 'badge-success' };
+  return `<span class="badge ${map[s]}"><span class="dot"></span>${s}</span>`;
+}
+
+const list = document.getElementById('requestsList');
+m.requestsRecent.forEach(r => {
+  list.insertAdjacentHTML('beforeend', `
+    <div class="card card-sm interactive" style="margin-bottom:12px;">
+      <div class="flex-between mb-8">
+        <div style="font-size:14px; font-weight:600;">${r.title}</div>
+        ${statusBadge(r.status)}
+      </div>
+      <div class="flex-between text-sm text-muted">
+        <span>${r.from} · ${new Date(r.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
+        <span><i data-lucide="message-circle"></i> ${r.thread} ${r.thread === 1 ? 'reply' : 'replies'}</span>
+      </div>
+    </div>
+  `);
+});
+
+// Form submit — calls the Netlify function to create a real Teamwork task.
+// Falls back to a simulated success if the function endpoint isn't available
+// (e.g., when viewing locally via file://).
+document.getElementById('requestForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const btn = form.querySelector('button[type="submit"]');
+  btn.textContent = 'Creating task...';
+  btn.disabled = true;
+
+  const formFields = form.querySelectorAll('.form-field');
+  const requestTypeText = formFields[0].querySelector('select').value;
+  const requestType = requestTypeText.toLowerCase().includes('new feature') ? 'new-app'
+    : requestTypeText.toLowerCase().includes('feedback') ? 'feedback'
+    : requestTypeText.toLowerCase().includes('question') ? 'question'
+    : requestTypeText.toLowerCase().includes('broken') ? 'broken' : 'scope';
+
+  const project = formFields[1].querySelector('select').value;
+  const subject = formFields[2].querySelector('input').value || 'Hub request';
+  const details = formFields[3].querySelector('textarea').value;
+  const priorityEl = form.querySelector('input[name="priority"]:checked');
+  const priority = priorityEl ? (priorityEl.parentElement.textContent.toLowerCase().includes('urgent') ? 'urgent' : priorityEl.parentElement.textContent.toLowerCase().includes('whenever') ? 'whenever' : 'thisweek') : 'thisweek';
+
+  const payload = { subject, details, requestType, project, priority, from: 'Dana Park · Meridian' };
+
+  try {
+    const res = await fetch('/.netlify/functions/create-task', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+
+    if (res.ok) {
+      const data = await res.json();
+      showSuccess(`✓ Request submitted! Teamwork task <a href="${data.teamworkUrl}" target="_blank">#${data.taskId}</a> created and assigned to the LeanScale team. We'll respond within 4 business hours.`);
+    } else {
+      throw new Error('Function returned ' + res.status);
+    }
+  } catch (err) {
+    // Local / non-deployed fallback.
+    console.warn('Function not available — simulating:', err);
+    showSuccess(`✓ <b>Simulated locally.</b> When deployed to Netlify, this submit creates a real Teamwork task via the serverless function — scoped to Meridian, assigned to Izzy, and placed in the "${priority === 'urgent' ? 'In Progress' : 'On Deck'}" stage.`);
+  }
+
+  form.reset();
+  btn.textContent = 'Submit request →';
+  btn.disabled = false;
+});
+
+function showSuccess(html) {
+  const toast = document.createElement('div');
+  toast.className = 'card';
+  toast.style.cssText = 'position:fixed; top:80px; right:20px; max-width:420px; z-index:200; background: var(--success-wash); border: 1px solid #b9e4c8; padding:20px; box-shadow: var(--shadow-lg);';
+  toast.innerHTML = html + '<button onclick="this.parentElement.remove()" style="position:absolute; top:8px; right:12px; background: none; border: none; font-size: 20px; color: var(--muted); cursor: pointer;">×</button>';
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 12000);
+}
+</script>
+<script>if(window.lucide)window.lucide.createIcons();</script>
+</body>
+</html>

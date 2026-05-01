@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>LeanScale Hub · Meridian</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="stylesheet" href="./shared/hub.css?v=16" />
+<link rel="icon" type="image/svg+xml" href="./shared/meridian-logo.svg" />
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+</head>
+<body data-body-style="1">
+
+<div data-topbar></div>
+
+<!-- ==================== Hero — Executive briefing ==================== -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-meta-row">
+      <span>Monday · Apr 22, 2026</span>
+    </div>
+
+    <h1 class="hero-title">
+      Welcome back to your <span class="accent">LeanScale Hub,</span> Morgan!
+    </h1>
+    <p class="hero-sub">
+      A live snapshot of hours, velocity, and the work in flight across your <span style="color: var(--ls-lime); font-weight: 500;">four active projects</span> this quarter.
+    </p>
+
+    <div class="hero-briefing">
+      <div class="cell">
+        <div class="lbl">Hours · MTD</div>
+        <div class="val"><span data-counter="9">9</span><span class="unit">/ 50 hours</span></div>
+        <div class="sub">18% used · on pace for April</div>
+        <div class="util"><div class="fill" style="width:18%"></div></div>
+      </div>
+      <div class="cell">
+        <div class="lbl">Tasks completed · MTD</div>
+        <div class="val"><span data-counter="4">4</span></div>
+        <div class="sub">Across 3 projects</div>
+      </div>
+      <div class="cell">
+        <div class="lbl">Tasks completed · QTD</div>
+        <div class="val"><span data-counter="13">13</span></div>
+        <div class="sub">Q2 2026 so far</div>
+      </div>
+      <div class="cell">
+        <div class="lbl">Projects completed · all-time</div>
+        <div class="val"><span data-counter="1">1</span></div>
+        <div class="sub">Kickoff &amp; Discovery</div>
+      </div>
+      <div class="cell">
+        <div class="lbl">Velocity · tasks per week</div>
+        <div class="val"><span data-counter="3">3</span><span class="unit">6wk avg</span></div>
+        <div class="sub">Above rolling average</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== Page body ==================== -->
+<section class="section">
+  <div class="container">
+
+    <!-- Pulse -->
+    <div class="section-head">
+      <div class="lhs">
+        <div class="eyebrow">Pulse · April 1 – 22</div>
+        <h2>This month by the numbers</h2>
+        <p>Month-to-date across the Meridian engagement.</p>
+      </div>
+      <div class="rhs">
+        <a href="./pages/hours.html" class="btn btn-sm">View hours log →</a>
+      </div>
+    </div>
+
+    <div class="stat-block pulse-stats mb-48">
+      <div class="stat">
+        <div class="stat-label">Hours · MTD</div>
+        <div class="stat-value"><span data-counter="9">9</span><span class="unit">/ 50 hrs</span></div>
+        <div class="stat-sub">18% used · on pace</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Tasks completed · MTD</div>
+        <div class="stat-value"><span data-counter="4">4</span></div>
+        <div class="stat-sub">Across 3 projects</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Active projects</div>
+        <div class="stat-value"><span data-counter="4">4</span></div>
+        <div class="stat-sub">1 milestone due this week</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Weekly velocity</div>
+        <div class="stat-value"><span data-counter="3">3</span><span class="unit">tasks / wk</span></div>
+        <div class="stat-sub">Above 6-wk average</div>
+      </div>
+    </div>
+
+    <!-- Apps — Screenshot cards (committed direction) -->
+    <div class="section-head apps-head">
+      <div class="lhs">
+        <div class="eyebrow">Quick access</div>
+        <h2>Your apps &amp; tools</h2>
+        <p>Every deliverable from this engagement, in one place.</p>
+      </div>
+      <div class="rhs">
+        <a href="./pages/apps.html" class="btn btn-sm">See all 8 →</a>
+      </div>
+    </div>
+
+    <div class="apps-A mb-48" id="apps-A"></div>
+
+    <!-- Team -->
+    <div class="section-head">
+      <div class="lhs">
+        <h2>Your LeanScale team</h2>
+      </div>
+    </div>
+    <div class="team-row" id="team-grid"></div>
+
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <img src="./shared/leanscale-logo-white.png" alt="LeanScale" />
+      <span class="tagline">Your client hub.</span>
+    </div>
+    <div>© 2026 ·  Questions? <a href="mailto:you@yourcompany.com">you@yourcompany.com</a></div>
+  </div>
+</footer>
+
+<script src="./data/meridian.js"></script>
+<script src="./shared/nav.js"></script>
+<script>
+  injectTopbar('home');
+
+  // Build apps — first 4. Single eggplant accent across all cards for quieter look.
+  const apps = window.MERIDIAN.apps.slice(0, 4);
+  const appsA = document.getElementById('apps-A');
+  apps.forEach((a, i) => {
+    appsA.insertAdjacentHTML('beforeend', `
+      <a href="${a.href}" class="app-card-A app-accent-purple">
+        <div class="preview">
+          ${renderPreview(a.id)}
+        </div>
+        <div class="body">
+          <div class="row">
+            <div class="icon-badge"><i data-lucide="${a.icon}"></i></div>
+            <div class="status">${a.status}</div>
+          </div>
+          <div class="title">${a.title}</div>
+          <div class="desc">${a.desc}</div>
+        </div>
+      </a>
+    `);
+  });
+
+  function renderPreview(id) {
+    switch(id) {
+      case 'qbr':
+        return `
+          <div class="preview-qbr">
+            <div class="bar" style="height: 30%"></div>
+            <div class="bar" style="height: 55%"></div>
+            <div class="bar" style="height: 72%"></div>
+            <div class="bar" style="height: 60%"></div>
+            <div class="bar tall" style="height: 88%"></div>
+          </div>`;
+      case 'gtm-lifecycle':
+        return `
+          <div class="preview-flow">
+            <div class="node"></div>
+            <div class="line"></div>
+            <div class="node"></div>
+            <div class="line"></div>
+            <div class="node"></div>
+            <div class="line"></div>
+            <div class="node end"></div>
+          </div>`;
+      case 'lead-scoring':
+        // Solid white cells with a handful of lime "hot" spots — no grays.
+        const hotIdxs = new Set([1, 7, 12, 18]);
+        return `
+          <div class="preview-grid">
+            ${Array.from({length: 24}).map((_, i) =>
+              `<div class="cell${hotIdxs.has(i) ? ' hot' : ''}"></div>`
+            ).join('')}
+          </div>`;
+      case 'market-map':
+        return `
+          <div class="preview-scatter">
+            <div class="axis-x"></div>
+            <div class="axis-y"></div>
+            <div class="dot" style="left: 22%; top: 62%;"></div>
+            <div class="dot" style="left: 38%; top: 44%;"></div>
+            <div class="dot lg" style="left: 55%; top: 28%;"></div>
+            <div class="dot" style="left: 68%; top: 48%;"></div>
+            <div class="dot sm" style="left: 78%; top: 35%;"></div>
+            <div class="dot sm" style="left: 30%; top: 72%;"></div>
+          </div>`;
+      default:
+        return `<div class="preview-default"></div>`;
+    }
+  }
+
+  if (window.lucide) window.lucide.createIcons();
+
+  // Team — compact editorial row
+  const teamGrid = document.getElementById('team-grid');
+  window.MERIDIAN.team.forEach(m => {
+    teamGrid.insertAdjacentHTML('beforeend', `
+      <div class="team-person">
+        <div class="avatar avatar-lg" style="background:${m.avatarColor};">${m.initials}</div>
+        <div class="meta">
+          <div class="name">${m.name}</div>
+          <div class="role">${m.role}</div>
+          <a href="mailto:${m.email}" class="email">${m.email}</a>
+        </div>
+      </div>
+    `);
+  });
+
+  if (window.lucide) window.lucide.createIcons();
+</script>
+</body>
+</html>

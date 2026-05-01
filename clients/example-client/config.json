@@ -1,0 +1,27 @@
+{
+  "_comment": "Per-client config. Copy this folder and rename for each new client. Slug should be lowercase + alphanumeric + dashes (used as folder/repo name).",
+  "slug": "example-client",
+  "name": "Example Client",
+  "tagline": "Short positioning line shown under the hero greeting.",
+  "monthly_budget": 40,
+  "default_engineer_id": 222222,
+  "default_engineer_name": "Bob",
+  "slack_channel": "#client-example",
+  "qbr_url": null,
+  "greeting_name": "Example Client",
+  "topbar_initials": "EC",
+  "topbar_title": "Example Client engagement",
+  "logo_white": null,
+  "logo_color": null,
+  "deploy": {
+    "_comment": "Filled in after you run the initial deploy (see references/deploy.md). Until then, refresh_data --push will skip with a warning.",
+    "github_repo": null,
+    "netlify_site_id": null,
+    "netlify_url": null
+  },
+  "teamwork_projects": [
+    [12345, "Ad Hoc / Managed Services"],
+    [67890, "Strategic Workstream A"]
+  ],
+  "fireflies_meeting_search": "Example Client Sync"
+}

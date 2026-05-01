@@ -1,0 +1,24 @@
+{
+  "_comment": "Hand-curated content that supplements the Teamwork-derived data. weeklyTopics/weeklyAsks/weeklyShipped/weeklyBiggestWin get overwritten by refresh_weekly.py from the latest Fireflies sync; everything else (weeklyMeeting cadence, clientTeam, projectDescriptions) is human-maintained.",
+  "weeklyMeeting": {
+    "title": "Your Team / Example Client Sync",
+    "cadence": "Weekly · Tuesdays · 10:00 AM ET",
+    "nextDate": "2026-05-05",
+    "nextTimeLabel": "Tuesday, May 5 · 10:00 AM ET",
+    "zoomUrl": "https://zoom.us/j/REPLACE_ME",
+    "calendarLink": "https://calendar.google.com/event?eid=REPLACE_ME"
+  },
+  "clientTeam": [
+    { "name": "Sample Stakeholder",  "role": "VP, Sales",       "initials": "SS", "type": "Required", "avatarColor": "#642585" },
+    { "name": "Another Stakeholder", "role": "RevOps Lead",     "initials": "AS", "type": "Required", "avatarColor": "#301934" },
+    { "name": "Optional Stakeholder","role": "Marketing Mgr",   "initials": "OS", "type": "Optional", "avatarColor": "#D9AFD0" }
+  ],
+  "projectDescriptions": {
+    "Ad Hoc / Managed Services": "The catch-all bucket for tactical work — urgent issues, support requests, and anything that doesn't fit a dedicated workstream.",
+    "Strategic Workstream A": "1-2 sentence description of what this workstream is about — visible on the Projects tab under each project's About section."
+  },
+  "weeklyTopics": [],
+  "weeklyAsks": [],
+  "weeklyShipped": [],
+  "weeklyBiggestWin": ""
+}

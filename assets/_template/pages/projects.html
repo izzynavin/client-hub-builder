@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Projects · LeanScale Hub · Meridian</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="stylesheet" href="../shared/hub.css?v=16" />
+<style>
+  /* Project accordion — hierarchical view of projects + their tasks.
+     Top-level project row is dark eggplant with lime accents. */
+  .project-block {
+    background: var(--ls-eggplant);
+    border: 1px solid var(--ls-eggplant);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 14px;
+    transition: border-color .15s;
+  }
+  .project-block:hover { border-color: var(--ls-black); }
+  .project-block.complete { opacity: 0.75; }
+
+  .project-header {
+    display: grid;
+    grid-template-columns: 1fr auto auto auto;
+    gap: 24px;
+    align-items: center;
+    padding: 22px 26px;
+    cursor: pointer;
+    background: var(--ls-eggplant);
+    color: var(--ls-off-white);
+    transition: background .12s;
+  }
+  .project-header:hover { background: var(--ls-black); }
+  .project-header .color-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    flex-shrink: 0;
+    box-shadow: 0 0 0 2px rgba(255, 251, 255, 0.14);
+  }
+
+  .project-title-block { display: flex; align-items: center; gap: 14px; }
+  .project-title-block h3 {
+    font-family: var(--font-display);
+    font-size: 17px; margin-bottom: 3px;
+    letter-spacing: -0.02em;
+    color: var(--ls-off-white);
+    font-weight: 600;
+  }
+  .project-title-block .meta { font-size: 12px; color: rgba(255, 251, 255, 0.6); }
+
+  .project-progress {
+    min-width: 180px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .project-progress .progress {
+    flex: 1;
+    height: 4px;
+    background: rgba(255, 251, 255, 0.14);
+  }
+  .project-progress .progress .fill { background: var(--ls-lime) !important; }
+  .project-progress .pct {
+    font-family: var(--font-display);
+    font-size: 15px; font-weight: 600; min-width: 44px; text-align: right;
+    color: var(--ls-lime);
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .project-task-count {
+    font-size: 10px;
+    color: rgba(255, 251, 255, 0.8);
+    padding: 5px 12px;
+    background: rgba(255, 251, 255, 0.1);
+    border: 1px solid rgba(255, 251, 255, 0.16);
+    border-radius: 999px;
+    font-weight: 700;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    min-width: 62px; text-align: center;
+  }
+
+  .chevron {
+    font-size: 20px;
+    color: var(--ls-lime);
+    transition: transform .2s;
+  }
+  .project-block.open .chevron { transform: rotate(90deg); }
+
+  .project-body {
+    display: none;
+    border-top: 1px solid var(--ls-black);
+    background: var(--card);
+    color: var(--text);
+  }
+  .project-block.open .project-body { display: block; }
+
+  .project-summary {
+    padding: 22px 26px;
+    border-bottom: 1px solid var(--rule-soft);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    align-items: start;
+  }
+  .project-summary p { font-size: 12px; color: var(--text-soft); line-height: 1.55; }
+  .project-right .app-tile::before { display: none; }
+  .project-right .app-tile { border-top: 3px solid var(--ls-purple); }
+
+  .project-milestones {
+    list-style: none; padding: 0; margin: 12px 0 0;
+  }
+  .project-milestones li {
+    display: flex; gap: 10px; align-items: start;
+    padding: 8px 0; font-size: 12px;
+    border-bottom: 1px dashed var(--rule-soft);
+  }
+  .project-milestones li:last-child { border-bottom: none; }
+  .project-milestones .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--ls-lime); border: 2px solid var(--ls-eggplant);
+    margin-top: 5px; flex-shrink: 0;
+  }
+  .project-milestones .date { color: var(--muted); font-weight: 700; min-width: 60px; }
+
+  .project-tasks-section {
+    padding: 0 26px 22px;
+  }
+  .project-tasks-section .section-head {
+    padding: 18px 0 10px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .project-tasks-section .section-head h4 {
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em;
+    color: var(--muted);
+  }
+
+  .task-row {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    margin-bottom: 8px;
+    display: grid;
+    grid-template-columns: 120px 1fr auto auto;
+    gap: 16px;
+    align-items: center;
+    font-size: 13px;
+    transition: border-color .12s;
+  }
+  .task-row:hover { border-color: var(--accent); }
+  .task-row .task-name { font-weight: 400; }
+  .task-row .task-name a { color: var(--text); font-weight: 600; }
+  .task-row .task-name .owner { font-size: 11px; color: var(--muted); margin-top: 2px; display: block; }
+  .task-row .due { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .task-row .tw-link { font-size: 11px; }
+</style>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+</head>
+<body>
+
+<div data-topbar></div>
+
+<section class="section">
+  <div class="container">
+    <div class="page-title-block">
+      <h1>Projects</h1>
+      <p class="lede" style="margin-top:12px;">Every workstream and the tasks inside it. Click any project to expand and see what's active, what's waiting on you, and what's complete. Tap any task to open it in Teamwork.</p>
+    </div>
+
+    <div class="stat-block pulse-stats mb-48">
+      <div class="stat">
+        <div class="stat-label">Active projects</div>
+        <div class="stat-value"><span data-counter="4">4</span></div>
+        <div class="stat-sub">All tracking to plan</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Active tasks</div>
+        <div class="stat-value"><span data-counter="9">9</span></div>
+        <div class="stat-sub">Across all projects</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Tasks waiting on you</div>
+        <div class="stat-value neutral"><span data-counter="2">2</span></div>
+        <div class="stat-sub">Action needed</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Completed projects</div>
+        <div class="stat-value"><span data-counter="0">0</span><span class="unit">MTD</span></div>
+        <div class="stat-sub">0 YTD · 1 all-time (Kickoff)</div>
+      </div>
+    </div>
+
+    <div class="flex-between mb-24">
+      <div>
+        <h3 style="font-size:18px;">All workstreams</h3>
+        <p class="text-sm text-muted" style="margin-top:4px;">Click a project row to expand tasks</p>
+      </div>
+      <div class="flex gap-sm">
+        <button class="btn btn-sm" id="expandAllBtn">Expand all</button>
+        <a href="./roadmap.html" class="btn btn-sm">View on roadmap →</a>
+      </div>
+    </div>
+
+    <div id="projectsList"></div>
+
+    <div class="card-sm" style="margin-top:20px; background: var(--accent-wash); border: 1px solid var(--accent-border);">
+      <div class="text-sm">
+        <b style="color: var(--accent);"><i data-lucide="lightbulb"></i> Structure:</b>
+        Every task is associated with a parent project. No orphans. Want to see the big-picture timeline? Head to <a href="./roadmap.html">Roadmap</a>.
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <img src="../shared/leanscale-logo-white.png" alt="LeanScale" />
+      <span class="tagline">Your client hub.</span>
+    </div>
+    <div>© 2026 ·  <a href="mailto:you@yourcompany.com">you@yourcompany.com</a></div>
+  </div>
+</footer>
+
+<script src="../data/meridian.js"></script>
+<script src="../shared/nav.js"></script>
+<script>
+injectTopbar('projects');
+const m = window.MERIDIAN;
+
+const fmtDate = (iso) => new Date(iso + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+function stagePill(stage) {
+  const map = {
+    'In Progress':          ['badge-info', 'In Progress'],
+    'On Deck':              ['badge-neutral', 'On Deck'],
+    'Waiting on Customer':  ['badge-warning', 'Waiting on you'],
+    'Delivered':            ['badge-success', 'Delivered'],
+  };
+  const [cls, label] = map[stage] || ['badge-neutral', stage];
+  return `<span class="badge ${cls}"><span class="dot"></span>${label}</span>`;
+}
+
+function twLink(id) {
+  return `<a href="${m.teamworkTaskUrl(id)}" target="_blank" class="tw-link">Teamwork ↗</a>`;
+}
+
+function groupTasksByProject() {
+  // Every project gets a .activeTasks and .completedTasks list.
+  const byProjectName = {};
+  m.projects.forEach(p => {
+    byProjectName[p.name] = { project: p, activeTasks: [], completedTasks: [] };
+  });
+
+  m.tasksActive.forEach(t => {
+    const bucket = byProjectName[t.project] || byProjectName[matchProject(t.project)];
+    if (bucket) bucket.activeTasks.push(t);
+  });
+  m.tasksCompletedRecent.forEach(t => {
+    const bucket = byProjectName[t.project] || byProjectName[matchProject(t.project)];
+    if (bucket) bucket.completedTasks.push(t);
+  });
+
+  return byProjectName;
+}
+
+function matchProject(name) {
+  // Fuzzy match (for things like "Standups & Communication" which might not have a project)
+  const keys = Object.keys(window.MERIDIAN).length ? m.projects.map(p => p.name) : [];
+  return keys.find(k => name && name.toLowerCase().includes(k.toLowerCase().split(' ')[0])) || null;
+}
+
+// Create a synthetic "Standups & Communication" project bucket for tasks that don't belong to a real project
+function ensureStandupsBucket(grouped) {
+  const standups = { project: {
+    id: 'p-standups',
+    name: 'Standups & Communication',
+    owner: 'Shared',
+    start: '2025-11-10', end: '2026-12-31',
+    color: '#595959', status: 'active', progress: 0,
+    description: 'Weekly standup calls, ad-hoc communications, and recurring planning cadence.',
+    milestones: [],
+  }, activeTasks: [], completedTasks: [] };
+
+  m.tasksActive.forEach(t => {
+    if (t.project === 'Standups & Communication') standups.activeTasks.push(t);
+  });
+  m.tasksCompletedRecent.forEach(t => {
+    if (t.project === 'Standups & Communication') standups.completedTasks.push(t);
+  });
+
+  if (standups.activeTasks.length || standups.completedTasks.length) {
+    grouped['Standups & Communication'] = standups;
+  }
+  return grouped;
+}
+
+const grouped = ensureStandupsBucket(groupTasksByProject());
+
+// Render
+const list = document.getElementById('projectsList');
+
+// Sort: Active first (by progress desc), then Complete
+const entries = Object.values(grouped).sort((a, b) => {
+  if (a.project.status === 'complete' && b.project.status !== 'complete') return 1;
+  if (a.project.status !== 'complete' && b.project.status === 'complete') return -1;
+  return (b.project.progress || 0) - (a.project.progress || 0);
+});
+
+entries.forEach((bucket, idx) => {
+  const p = bucket.project;
+  const isComplete = p.status === 'complete';
+  const activeCount = bucket.activeTasks.length;
+  const completedCount = bucket.completedTasks.length;
+  const totalTasks = activeCount + completedCount;
+
+  const activeTasksHtml = bucket.activeTasks.map(t => `
+    <div class="task-row" onclick="window.open('${m.teamworkTaskUrl(t.id)}', '_blank')">
+      <div>${stagePill(t.stage)}</div>
+      <div class="task-name">
+        <a href="${m.teamworkTaskUrl(t.id)}" target="_blank">${t.name}</a>
+        <span class="owner">${t.owner}${t.customerWaiting ? ' · waiting on <b>' + t.customerWaiting + '</b>' : ''}</span>
+      </div>
+      <div class="due">Due ${fmtDate(t.due)}</div>
+      <div>${twLink(t.id)}</div>
+    </div>
+  `).join('');
+
+  const completedTasksHtml = bucket.completedTasks.map(t => `
+    <div class="task-row" onclick="window.open('${m.teamworkTaskUrl(t.id)}', '_blank')" style="opacity:0.75;">
+      <div><span class="badge badge-success"><span class="dot"></span>Delivered</span></div>
+      <div class="task-name">
+        <a href="${m.teamworkTaskUrl(t.id)}" target="_blank">${t.name}</a>
+        <span class="owner">${t.owner}${t.hours ? ' · ' + t.hours + ' hrs' : ''}</span>
+      </div>
+      <div class="due">${fmtDate(t.completed)}</div>
+      <div>${twLink(t.id)}</div>
+    </div>
+  `).join('');
+
+  const milestonesHtml = (p.milestones || []).slice(0, 4).map(ms => `
+    <li>
+      <span class="dot"></span>
+      <span class="date">${fmtDate(ms.date)}</span>
+      <span>${ms.taskId ? `<a href="${m.teamworkTaskUrl(ms.taskId)}" target="_blank">${ms.label}</a>` : ms.label}</span>
+    </li>
+  `).join('');
+
+  list.insertAdjacentHTML('beforeend', `
+    <div class="project-block ${isComplete ? 'complete' : ''} ${idx === 0 ? 'open' : ''}" data-idx="${idx}">
+      <div class="project-header" data-toggle>
+        <div class="project-title-block">
+          <span class="color-dot" style="background:${p.color};"></span>
+          <div>
+            <h3>${p.name}</h3>
+            <div class="meta">${p.owner} · ${fmtDate(p.start)} → ${fmtDate(p.end)}</div>
+          </div>
+        </div>
+        <div class="project-progress">
+          <div class="progress"><div class="fill" style="width:${p.progress || 0}%; background:${p.color};"></div></div>
+          <span class="pct">${p.progress || 0}%</span>
+        </div>
+        <div class="project-task-count">${activeCount} active${completedCount ? ' · ' + completedCount + ' done' : ''}</div>
+        <span class="chevron">›</span>
+      </div>
+
+      <div class="project-body">
+        <div class="project-summary">
+          <div class="project-left">
+            <div class="eyebrow" style="margin-bottom:6px;">About</div>
+            <p class="text-sm">${p.description || '—'}</p>
+
+            ${milestonesHtml ? `
+              <div style="margin-top: 18px;">
+                <div class="eyebrow" style="margin-bottom:6px;">Key milestones</div>
+                <ul class="project-milestones">${milestonesHtml}</ul>
+              </div>
+            ` : ''}
+
+            ${p.teamworkProjectUrl ? `
+              <div style="margin-top: 16px;">
+                <a href="${p.teamworkProjectUrl}" target="_blank" class="btn btn-sm">Project in Teamwork ↗</a>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="project-right">
+            <div class="eyebrow" style="margin-bottom:10px;">Output</div>
+            ${p.outputApp ? `
+              <a href="${p.outputApp.href}" class="app-tile" style="margin:0;">
+                <div class="app-tile-icon"><i data-lucide="${p.outputApp.icon}"></i></div>
+                <div class="app-tile-title">${p.outputApp.title}</div>
+                <div class="app-tile-desc">${p.outputApp.desc}</div>
+                <div class="app-tile-meta">
+                  <span>Open app →</span>
+                  ${isComplete ? '<span class="badge badge-success">Delivered</span>' : '<span class="badge badge-info">Active</span>'}
+                </div>
+              </a>
+            ` : `
+              <div class="card card-sm" style="background: var(--bg-soft); border-style: dashed;">
+                <p class="text-sm text-muted">${p.outputNote || 'No app output — this is a service workstream.'}</p>
+              </div>
+            `}
+          </div>
+        </div>
+
+        ${activeCount ? `
+          <div class="project-tasks-section">
+            <div class="section-head">
+              <h4>Active tasks · ${activeCount}</h4>
+            </div>
+            ${activeTasksHtml}
+          </div>
+        ` : ''}
+
+        ${completedCount ? `
+          <div class="project-tasks-section">
+            <div class="section-head">
+              <h4>Recently completed · ${completedCount}</h4>
+            </div>
+            ${completedTasksHtml}
+          </div>
+        ` : ''}
+
+        ${!activeCount && !completedCount ? `
+          <div class="project-tasks-section">
+            <p class="text-sm text-muted" style="padding:20px 0;">No tasks recorded yet — work kicks off ${fmtDate(p.start)}.</p>
+          </div>
+        ` : ''}
+      </div>
+    </div>
+  `);
+});
+
+// Toggle project blocks
+document.querySelectorAll('[data-toggle]').forEach(h => {
+  h.addEventListener('click', (e) => {
+    const block = h.closest('.project-block');
+    block.classList.toggle('open');
+  });
+});
+
+// Expand all
+document.getElementById('expandAllBtn').addEventListener('click', (e) => {
+  const all = document.querySelectorAll('.project-block');
+  const anyClosed = Array.from(all).some(b => !b.classList.contains('open'));
+  all.forEach(b => anyClosed ? b.classList.add('open') : b.classList.remove('open'));
+  e.target.textContent = anyClosed ? 'Collapse all' : 'Expand all';
+});
+</script>
+<script>if(window.lucide)window.lucide.createIcons();</script>
+</body>
+</html>

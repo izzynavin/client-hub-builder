@@ -1,0 +1,35 @@
+{
+  "_comment": "Your team roster + Teamwork stage map + project palette. Keys in 'members' are stringified Teamwork user IDs (or any stable string-key for non-Teamwork members like a Partner). Update for your team.",
+  "members": {
+    "111111": {
+      "id": "alice",
+      "name": "Alice Example",
+      "role": "GTM Architect",
+      "initials": "AE",
+      "email": "alice@example.com",
+      "avatarColor": "#301934"
+    },
+    "222222": {
+      "id": "bob",
+      "name": "Bob Example",
+      "role": "GTM Engineer",
+      "initials": "BE",
+      "email": "bob@example.com",
+      "avatarColor": "#642585"
+    }
+  },
+  "stages": {
+    "_comment": "Map your Teamwork workflow stage IDs → display names. Find them via: GET /projects/api/v3/workflows/{workflow_id}/stages.json. The transform classifies anything not in this map (including stageId 0) as 'Unstaged', which is excluded from the Active Tasks list.",
+    "0": "Unstaged",
+    "11111": "Grooming",
+    "22222": "On Deck",
+    "33333": "In Progress",
+    "44444": "Waiting on Customer",
+    "55555": "Delivered"
+  },
+  "active_stages": {
+    "_comment": "Stages that count as 'actively being worked' for the Projects tab. Anything else is excluded from tasksActive.",
+    "stages": ["On Deck", "In Progress"]
+  },
+  "project_colors": ["#642585", "#301934", "#D9AFD0", "#E8FFCF", "#595959"]
+}

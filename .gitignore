@@ -1,0 +1,25 @@
+# Local pull cache (raw Teamwork JSON + generated data files)
+.cache/
+
+# Real client configs — keep example-client/ committed but not real ones
+# Comment this out if you want your own configs version-controlled here.
+# clients/*/
+# !clients/_team.json
+# !clients/example-client/
+
+# Env vars
+.env
+.env.local
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS
+.DS_Store
+
+# Editor
+.vscode/
+.idea/

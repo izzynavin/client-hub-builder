@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Apps &amp; Tools · LeanScale Hub · Meridian</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="stylesheet" href="../shared/hub.css?v=16" />
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+</head>
+<body>
+
+<div data-topbar></div>
+
+<section class="section">
+  <div class="container">
+    <div class="page-title-block">
+      <div class="eyebrow">Your toolbox</div>
+      <h1>Apps &amp; tools</h1>
+      <p class="lede" style="margin-top:12px;">Every app LeanScale has built for Meridian — live, in-flight, or coming soon.</p>
+    </div>
+
+    <div class="flex gap-sm mb-32">
+      <button class="btn btn-sm" style="background:var(--accent); color:#fff; border-color:var(--accent);">All (8)</button>
+      <button class="btn btn-sm">Live</button>
+      <button class="btn btn-sm">In Progress</button>
+      <button class="btn btn-sm">Coming Soon</button>
+    </div>
+
+    <div id="apps-grid" class="grid-3"></div>
+
+    <div class="card mb-24" style="margin-top:48px; background: linear-gradient(135deg, var(--ls-eggplant) 0%, var(--ls-purple) 100%); color: var(--ls-off-white); border: none; padding: 40px;">
+      <div class="flex-between" style="gap:32px; flex-wrap:wrap;">
+        <div style="max-width:560px;">
+          <div class="eyebrow" style="color: var(--ls-lime);">Need something custom?</div>
+          <h2 style="color: var(--ls-off-white); margin-bottom:12px;">We can build a custom app for any workflow.</h2>
+          <p style="color: rgba(255, 251, 255, 0.82);">QBRs, account plans, forecasting workbenches, lead scoring dashboards — anything that currently lives in a spreadsheet or a meeting. Let's talk.</p>
+        </div>
+        <a href="./requests.html" class="btn" style="background: var(--ls-lime); color: var(--ls-eggplant); border: none; font-weight:600;">Request a new app →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <img src="../shared/leanscale-logo-white.png" alt="LeanScale" />
+      <span class="tagline">Your client hub.</span>
+    </div>
+    <div>© 2026 ·  <a href="mailto:you@yourcompany.com">you@yourcompany.com</a></div>
+  </div>
+</footer>
+
+<script src="../data/meridian.js"></script>
+<script src="../shared/nav.js"></script>
+<script>
+injectTopbar('apps');
+const m = window.MERIDIAN;
+
+// Fix app hrefs for sub-page depth — they're already ../apps/*
+const fixHref = (h) => h.replace(/^\.\//, '../');
+
+const grid = document.getElementById('apps-grid');
+m.apps.forEach(a => {
+  grid.insertAdjacentHTML('beforeend', `
+    <a href="${fixHref(a.href)}" class="app-tile">
+      <div class="app-tile-icon"><i data-lucide="${a.icon}"></i></div>
+      <div class="app-tile-title">${a.title}</div>
+      <div class="app-tile-desc">${a.desc}</div>
+      <div class="app-tile-meta">
+        <span>${a.status}</span>
+        ${a.tag ? `<span class="badge badge-info">${a.tag}</span>` : ''}
+      </div>
+    </a>
+  `);
+});
+if (window.lucide) window.lucide.createIcons();
+</script>
+<script>if(window.lucide)window.lucide.createIcons();</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# Netlify config for LeanScale Hub
+#
+# For real Teamwork task creation to work when deployed:
+# 1. In Netlify dashboard → Site settings → Environment variables, add:
+#    TEAMWORK_API_KEY = <your Teamwork API key>
+# 2. Deploy — the /.netlify/functions/create-task endpoint will be live.
+#
+# Locally, the function won't execute (no serverless runtime via file://),
+# and the Requests form falls back to a simulated success toast.
+
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"

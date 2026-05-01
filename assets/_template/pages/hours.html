@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Hours · LeanScale Hub · Meridian</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="stylesheet" href="../shared/hub.css?v=16" />
+<link rel="icon" type="image/svg+xml" href="../shared/meridian-logo.svg" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+</head>
+<body>
+
+<div data-topbar></div>
+
+<section class="section">
+  <div class="container">
+    <div class="page-title-block">
+      <div class="eyebrow">Engagement hours · since Nov 10, 2025</div>
+      <h1>Hours tracked</h1>
+      <p class="lede" style="margin-top:14px;">Every minute the LeanScale team has logged against Meridian — by month, by category, and by project.</p>
+    </div>
+
+    <div class="stat-block pulse-stats mb-48">
+      <div class="stat">
+        <div class="stat-label">This month</div>
+        <div class="stat-value"><span data-counter="9">9</span><span class="unit">/ 50 hrs</span></div>
+        <div class="stat-sub">18% used · on pace</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Quarter to date</div>
+        <div class="stat-value"><span data-counter="27">27</span><span class="unit">hrs</span></div>
+        <div class="stat-sub">Apr 1 – Apr 22</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Since engagement start</div>
+        <div class="stat-value neutral"><span data-counter="61">61</span><span class="unit">hrs</span></div>
+        <div class="stat-sub">Nov 10, 2025 – today</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Avg per month</div>
+        <div class="stat-value neutral"><span data-counter="10">10</span><span class="unit">hrs</span></div>
+        <div class="stat-sub">Under 50hr budget</div>
+      </div>
+    </div>
+
+    <div class="grid-2 mb-48" style="grid-template-columns: 1.4fr 1fr;">
+      <div class="card">
+        <div class="flex-between mb-24">
+          <div>
+            <div class="eyebrow">Trend</div>
+            <h3>Hours vs. budget · last 6 months</h3>
+          </div>
+        </div>
+        <div style="height: 320px; position: relative;">
+          <canvas id="hoursChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="flex-between mb-24">
+          <div>
+            <div class="eyebrow">Distribution</div>
+            <h3>Hours by category</h3>
+          </div>
+        </div>
+        <div style="height: 240px; position: relative;">
+          <canvas id="categoryChart"></canvas>
+        </div>
+        <div id="categoryLegend" style="margin-top:16px;"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="flex-between mb-24">
+        <div>
+          <div class="eyebrow">Time logged this quarter</div>
+          <h3>Hours by project</h3>
+        </div>
+        <div class="flex gap-sm">
+          <button class="btn btn-sm" id="expandAllHours">Expand all</button>
+          <a href="https://your-subdomain.teamwork.com/app/projects/0/time" target="_blank" class="btn btn-sm">View in Teamwork ↗</a>
+        </div>
+      </div>
+      <div id="hoursByProject"></div>
+    </div>
+
+    <style>
+      .hp-block {
+        background: var(--ls-eggplant);
+        border: 1px solid var(--ls-eggplant);
+        border-radius: var(--radius);
+        margin-bottom: 12px;
+        overflow: hidden;
+      }
+      .hp-header {
+        display: grid; grid-template-columns: auto 1fr auto auto auto;
+        gap: 16px; align-items: center;
+        padding: 18px 24px; cursor: pointer;
+        background: var(--ls-eggplant);
+        color: var(--ls-off-white);
+        transition: background .12s;
+      }
+      .hp-header:hover { background: var(--ls-black); }
+      .hp-dot {
+        width: 12px; height: 12px; border-radius: 50%;
+        flex-shrink: 0;
+        box-shadow: 0 0 0 2px rgba(255, 251, 255, 0.14);
+      }
+      .hp-name {
+        font-family: var(--font-display);
+        font-size: 16px; font-weight: 600; letter-spacing: -0.015em;
+        color: var(--ls-off-white);
+      }
+      .hp-count {
+        font-size: 10px;
+        color: rgba(255, 251, 255, 0.8);
+        font-weight: 700;
+        letter-spacing: 0.08em; text-transform: uppercase;
+        padding: 4px 10px;
+        background: rgba(255, 251, 255, 0.1);
+        border: 1px solid rgba(255, 251, 255, 0.15);
+        border-radius: 999px;
+      }
+      .hp-hours {
+        font-family: var(--font-display);
+        font-size: 18px; font-weight: 600;
+        color: var(--ls-lime);
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.02em;
+        min-width: 60px; text-align: right;
+      }
+      .hp-hours .unit {
+        font-size: 11px;
+        color: rgba(232, 255, 207, 0.7);
+        font-weight: 400;
+        margin-left: 4px;
+        letter-spacing: 0;
+      }
+      .hp-chevron {
+        font-size: 18px;
+        color: var(--ls-lime);
+        transition: transform .2s;
+      }
+      .hp-block.open .hp-chevron { transform: rotate(90deg); }
+      .hp-body {
+        display: none;
+        background: var(--card);
+        border-top: 1px solid var(--rule-soft);
+      }
+      .hp-block.open .hp-body { display: block; }
+      .hp-body table { border: none; border-radius: 0; background: var(--card); }
+      .hp-body .table thead th { background: var(--bg-soft); }
+    </style>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <img src="../shared/leanscale-logo-white.png" alt="LeanScale" />
+      <span class="tagline">Your client hub.</span>
+    </div>
+    <div>© 2026 ·  <a href="mailto:you@yourcompany.com">you@yourcompany.com</a></div>
+  </div>
+</footer>
+
+<script src="../data/meridian.js"></script>
+<script src="../shared/nav.js"></script>
+<script>
+injectTopbar('hours');
+
+const m = window.MERIDIAN;
+
+// Hours bar chart
+const monthLabel = (iso) => new Date(iso + '-01').toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+const ctx = document.getElementById('hoursChart').getContext('2d');
+new Chart(ctx, {
+  type: 'bar',
+  data: {
+    labels: m.hoursByMonth.map(x => monthLabel(x.month) + (x.partial ? ' (MTD)' : '')),
+    datasets: [
+      {
+        label: 'Hours logged',
+        data: m.hoursByMonth.map(x => x.hours),
+        backgroundColor: m.hoursByMonth.map(x => x.partial ? '#D9AFD0' : '#642585'),
+        borderRadius: 6,
+        borderSkipped: false,
+        maxBarThickness: 40,
+      },
+      {
+        label: 'Monthly budget (50 hrs)',
+        data: m.hoursByMonth.map(() => 50),
+        type: 'line',
+        borderColor: '#595959',
+        borderWidth: 2,
+        borderDash: [6, 5],
+        pointRadius: 0,
+        fill: false,
+      },
+    ],
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: true, position: 'bottom', labels: { boxWidth: 10, padding: 16, font: { size: 11 } } },
+      tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y} hrs` } },
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 11 }, color: '#767070' } },
+      y: { grid: { color: '#e6e1d4' }, ticks: { font: { size: 11 }, color: '#767070', callback: (v) => v + ' hr' }, beginAtZero: true, max: 60 },
+    },
+  },
+});
+
+// Category doughnut
+const ctx2 = document.getElementById('categoryChart').getContext('2d');
+new Chart(ctx2, {
+  type: 'doughnut',
+  data: {
+    labels: m.hoursByCategory.map(x => x.category),
+    datasets: [{
+      data: m.hoursByCategory.map(x => x.hours),
+      backgroundColor: m.hoursByCategory.map(x => x.color),
+      borderWidth: 2, borderColor: '#fff',
+    }],
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    cutout: '65%',
+    plugins: { legend: { display: false } },
+  },
+});
+const legend = document.getElementById('categoryLegend');
+m.hoursByCategory.forEach(c => {
+  legend.insertAdjacentHTML('beforeend', `
+    <div class="flex-between" style="padding: 6px 0; font-size:13px;">
+      <div class="flex-center gap-sm"><span style="width:10px; height:10px; border-radius:2px; background:${c.color};"></span><span>${c.category}</span></div>
+      <span class="num text-muted">${c.hours} hrs</span>
+    </div>
+  `);
+});
+
+// Group hours by project
+const entries = m.tasksCompletedRecent.filter(t => t.hours);
+const projectsById = Object.fromEntries(m.projects.map(p => [p.name, p]));
+
+// Ensure synthetic "Standups & Communication" bucket
+projectsById['Standups & Communication'] ||= { name: 'Standups & Communication', color: '#595959' };
+
+const grouped = {};
+entries.forEach(t => {
+  (grouped[t.project] ||= []).push(t);
+});
+
+// Sort project groups by total hours desc
+const sortedProjects = Object.keys(grouped).sort((a, b) => {
+  const ha = grouped[a].reduce((s, t) => s + (t.hours || 0), 0);
+  const hb = grouped[b].reduce((s, t) => s + (t.hours || 0), 0);
+  return hb - ha;
+});
+
+const hpContainer = document.getElementById('hoursByProject');
+sortedProjects.forEach((projectName, idx) => {
+  const items = grouped[projectName];
+  const totalHours = items.reduce((s, t) => s + (t.hours || 0), 0);
+  const p = projectsById[projectName] || { color: '#595959', name: projectName };
+
+  const rowsHtml = items.map(t => `
+    <tr>
+      <td style="color:var(--muted); font-size:12px; white-space:nowrap; width:120px;">
+        ${new Date(t.completed + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+      </td>
+      <td><a href="${m.teamworkTaskUrl(t.id)}" target="_blank">${t.name}</a></td>
+      <td style="width:160px;">${t.owner}</td>
+      <td class="num" style="font-weight:600; width:80px;">${t.hours} hrs</td>
+      <td style="text-align:right; width:100px;"><a href="${m.teamworkTaskUrl(t.id)}" target="_blank" class="text-sm">Teamwork ↗</a></td>
+    </tr>
+  `).join('');
+
+  hpContainer.insertAdjacentHTML('beforeend', `
+    <div class="hp-block ${idx === 0 ? 'open' : ''}" data-hp-toggle>
+      <div class="hp-header">
+        <span class="hp-dot" style="background:${p.color};"></span>
+        <span class="hp-name">${projectName}</span>
+        <span class="hp-count">${items.length} ${items.length === 1 ? 'entry' : 'entries'}</span>
+        <span class="hp-hours">${totalHours}<span class="unit">hrs</span></span>
+        <span class="hp-chevron">›</span>
+      </div>
+      <div class="hp-body">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Task</th>
+              <th>Owner</th>
+              <th class="num">Hours</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+    </div>
+  `);
+});
+
+// Toggle blocks
+document.querySelectorAll('[data-hp-toggle]').forEach(h => {
+  h.querySelector('.hp-header').addEventListener('click', () => {
+    h.classList.toggle('open');
+  });
+});
+
+// Expand-all toggle
+document.getElementById('expandAllHours').addEventListener('click', (e) => {
+  const all = document.querySelectorAll('.hp-block');
+  const anyClosed = Array.from(all).some(b => !b.classList.contains('open'));
+  all.forEach(b => anyClosed ? b.classList.add('open') : b.classList.remove('open'));
+  e.target.textContent = anyClosed ? 'Collapse all' : 'Expand all';
+});
+</script>
+
+<script>if(window.lucide)window.lucide.createIcons();</script>
+</body>
+</html>

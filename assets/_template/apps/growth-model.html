@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>App · LeanScale Hub · Meridian</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="stylesheet" href="../shared/hub.css" />
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+</head>
+<body>
+
+<div data-topbar></div>
+
+<section class="section">
+  <div class="container" style="max-width: 720px;">
+    <div style="text-align: center; padding: 64px 0;">
+      <div id="appIcon" style="font-size: 64px; margin-bottom: 24px;"><i data-lucide="bar-chart-3"></i></div>
+      <div class="eyebrow" id="appEyebrow">LeanScale App</div>
+      <h1 id="appTitle" style="margin-bottom:16px;">App Title</h1>
+      <p class="lede" id="appDesc">Description.</p>
+
+      <div id="appStatusBlock" style="margin:40px 0;">
+        <span class="badge badge-info" id="appStatus" style="font-size:14px; padding: 6px 18px;">Coming Soon</span>
+      </div>
+
+      <div class="card" style="text-align:left; padding: 32px; background: var(--accent-wash); border-color: var(--accent-wash-border);">
+        <h3 style="margin-bottom: 12px;">What this app will do</h3>
+        <p id="appLongDesc" style="margin-bottom: 16px;">Long description.</p>
+        <p style="font-size:14px; color: var(--text-soft);">
+          <b>Timeline:</b> <span id="appTimeline">Target: Q2 2026</span>
+        </p>
+      </div>
+
+      <div style="margin-top:40px;">
+        <a href="../pages/apps.html" class="btn">← Back to all apps</a>
+        <a href="../pages/requests.html" class="btn btn-primary">Request early access →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <img src="../shared/leanscale-logo-white.png" alt="LeanScale" />
+      <span class="tagline">Your client hub.</span>
+    </div>
+    <div>© 2026 ·  <a href="mailto:you@yourcompany.com">you@yourcompany.com</a></div>
+  </div>
+</footer>
+
+<script src="../data/meridian.js"></script>
+<script src="../shared/nav.js"></script>
+<script>
+injectTopbar();
+
+// Config map — each stub app populates these.
+const APP_CONFIGS = {
+  'gtm-lifecycle':    { icon: '<i data-lucide="workflow"></i>', title: 'GTM Lifecycle',           eyebrow: 'Strategy · Active', status: 'In Progress',  statusClass: 'badge-warning', desc: "Your current + future-state customer lifecycle stages, ownership, and SLAs — from MQL through renewal.", long: "Kylee is finalizing the future-state diagram this month. When live, this app will let your team drill into any stage, see the entry/exit criteria, SLA targets, and who owns each handoff.", timeline: "Future-state diagram finalized Apr 26 · Rep enablement May 5" },
+  'lead-scoring':     { icon: '<i data-lucide="target"></i>', title: 'Lead Scoring & Proposal', eyebrow: 'Revenue · Launching',  status: 'Live Apr 28',  statusClass: 'badge-info',    desc: "ICP scoring model + proposal outputs for your top 500 accounts.", long: "The rebuild is in staging. On Apr 28 we cut over to production — scored accounts flow into Salesforce with clear explanations for each score.", timeline: "Production cutover: Apr 28" },
+  'market-map':       { icon: '<i data-lucide="map"></i>', title: 'Market Map (ICP)',        eyebrow: 'Strategy · Live',     status: 'Live',        statusClass: 'badge-success', desc: "Your Ideal Customer Profile scoring matrix across Enterprise, Mid-Market, and SMB.", long: "Defines what a tier-1 account looks like for Meridian across three dimensions: firmographic fit, behavioral signals, and tech-stack match. Updated quarterly.", timeline: "Last updated Mar 20, 2026" },
+  'growth-model':     { icon: '<i data-lucide="trending-up"></i>', title: 'Growth Model',            eyebrow: 'Planning · Live',     status: 'Live',        statusClass: 'badge-success', desc: "Sales capacity, marketing channels, CS headcount, and spend plan for 2026.", long: "The replacement for your Q4 2025 Excel model. Board-ready growth scenarios you can adjust in real-time — what-if any lever and the downstream targets update instantly.", timeline: "Delivered: Feb 2026 · Refreshed quarterly" },
+  'territory-design': { icon: '<i data-lucide="compass"></i>', title: 'Territory Design',        eyebrow: 'GTM Ops · Draft',     status: 'Draft',       statusClass: 'badge-neutral', desc: "Rep coverage model, territory assignments, and rules of engagement.", long: "Your sales territory structure — AEs, SDRs, and CSMs mapped to accounts. Policies for named account protection, geographic exceptions, and dispute resolution.", timeline: "Draft ready for review: Early May" },
+  'forecasting':      { icon: '<i data-lucide="clipboard-list"></i>', title: 'Forecasting Workbench',   eyebrow: 'Revenue · Coming',    status: 'Coming Q2',   statusClass: 'badge-neutral', desc: "Commit/Best/Pipeline forecast with plan-vs-actual by segment and rep.", long: "The weekly forecast call, built as an app. Each rep submits their commit. Leadership sees rolled-up numbers with plan-vs-actual overlays and AI-flagged risks.", timeline: "Target: June 2026" },
+  'playbooks':        { icon: '<i data-lucide="book-open"></i>', title: 'Playbooks Library',       eyebrow: 'Enablement · Coming', status: 'Coming Q2',   statusClass: 'badge-neutral', desc: "Best-practice GTM plays your team can run — outbound, expansion, renewal.", long: "A library of repeatable plays: outbound sequences, expansion trigger criteria, renewal saves. Each play has trigger conditions, owner, and success metrics — standardized across your reps.", timeline: "Target: June 2026" },
+};
+
+const slug = location.pathname.split('/').pop().replace('.html', '');
+const config = APP_CONFIGS[slug];
+if (config) {
+  document.getElementById('appIcon').textContent = config.icon;
+  document.getElementById('appTitle').textContent = config.title;
+  document.getElementById('appEyebrow').textContent = config.eyebrow;
+  document.getElementById('appDesc').textContent = config.desc;
+  document.getElementById('appLongDesc').textContent = config.long;
+  document.getElementById('appTimeline').textContent = config.timeline;
+  const statusEl = document.getElementById('appStatus');
+  statusEl.textContent = config.status;
+  statusEl.className = `badge ${config.statusClass}`;
+  statusEl.style.fontSize = '14px';
+  statusEl.style.padding = '6px 18px';
+  document.title = `${config.title} · LeanScale Hub · Meridian`;
+}
+</script>
+<script>if(window.lucide)window.lucide.createIcons();</script>
+</body>
+</html>
